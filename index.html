@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARSBAY 運用ダッシュボード</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic UI',sans-serif;background:#F4F3F0;color:#1A1A1A;min-height:100vh;padding:28px 20px;}
+#app{max-width:700px;margin:0 auto;}
+.hd{margin-bottom:20px;}
+.hd-date{font-size:13px;color:#888;margin-bottom:3px;}
+.hd-title{font-size:21px;font-weight:500;}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.metric{background:#fff;border:1px solid rgba(0,0,0,0.07);border-radius:10px;padding:14px 16px;}
+.ml{font-size:11px;color:#999;margin-bottom:6px;}
+.mv{font-size:26px;font-weight:500;line-height:1;}
+.mu{font-size:13px;font-weight:400;color:#aaa;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.bar-bg{flex:1;height:4px;background:rgba(0,0,0,0.09);border-radius:2px;overflow:hidden;}
+.bar-fill{height:100%;background:#1D9E75;border-radius:2px;}
+.bar-lbl{font-size:12px;color:#999;white-space:nowrap;}
+.focus{background:#fff;border:1px solid rgba(0,0,0,0.07);border-left:3px solid #A32D2D;border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.fl{font-size:11px;font-weight:600;color:#A32D2D;margin-bottom:5px;}
+.ft{font-size:15px;font-weight:500;margin-bottom:8px;line-height:1.4;}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;}
+.fb{padding:6px 15px;font-size:13px;border-radius:20px;cursor:pointer;border:1px solid rgba(0,0,0,0.12);background:#fff;color:#777;font-weight:400;font-family:inherit;}
+.fb:hover{border-color:rgba(0,0,0,0.25);color:#333;}
+.fb.active{background:#1A1A1A;color:#fff;border-color:#1A1A1A;font-weight:500;}
+.section{margin-bottom:28px;}
+.sh{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,0.08);margin-bottom:10px;}
+.shl{display:flex;align-items:center;gap:8px;}
+.sb{width:3px;height:15px;border-radius:2px;flex-shrink:0;}
+.sn{font-size:14px;font-weight:500;}
+.ss{font-size:12px;color:#aaa;}
+.sc{font-size:12px;color:#bbb;}
+.goals{display:flex;flex-direction:column;gap:8px;}
+.goal{background:#fff;border:1px solid rgba(0,0,0,0.07);border-radius:10px;overflow:hidden;}
+.gh{display:flex;align-items:center;padding:12px 14px;user-select:none;}
+.gh-click{cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden;}
+.gh-click:hover .gt{opacity:0.7;}
+.bt{font-size:10px;padding:2px 9px;border-radius:20px;font-weight:500;flex-shrink:0;}
+.gt{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gm{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:6px;}
+.gc{font-size:12px;color:#bbb;}
+.tg{font-size:11px;color:#bbb;cursor:pointer;}
+.icon-btn{width:26px;height:26px;border-radius:5px;cursor:pointer;border:1px solid rgba(0,0,0,0.08);background:transparent;color:#ccc;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:12px;flex-shrink:0;}
+.icon-btn:hover{border-color:rgba(0,0,0,0.2);color:#555;}
+.icon-btn.danger:hover{border-color:#e88;color:#c44;}
+.gb{border-top:1px solid rgba(0,0,0,0.06);padding:10px 14px 14px;}
+.strat{margin-bottom:8px;}
+.sth{display:flex;align-items:center;padding:8px 10px;background:#F8F7F4;border-radius:8px;user-select:none;}
+.sth-click{cursor:pointer;display:flex;align-items:center;gap:7px;flex:1;min-width:0;}
+.sth-click:hover .stt{opacity:0.7;}
+.sbg{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:500;flex-shrink:0;}
+.stt{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.stm{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:6px;}
+.stc{font-size:11px;color:#bbb;}
+.tree{margin-top:4px;margin-left:10px;padding:0 0 0 12px;border-left:2px solid rgba(0,0,0,0.08);}
+.tac{border-bottom:1px solid rgba(0,0,0,0.06);}
+.tacr{display:flex;align-items:flex-start;gap:7px;padding:8px 0;}
+.chk{width:17px;height:17px;min-width:17px;border-radius:50%;cursor:pointer;margin-top:2px;border:1.5px solid rgba(0,0,0,0.22);background:transparent;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex-shrink:0;font-family:inherit;}
+.chk.done{background:#1D9E75;border-color:#1D9E75;}
+.tact{font-size:12px;flex:1;line-height:1.45;margin-top:1px;}
+.tact.done{text-decoration:line-through;color:#bbb;}
+.tbts{display:flex;align-items:center;gap:3px;flex-shrink:0;}
+.stb{font-size:10px;padding:1px 7px;border-radius:20px;cursor:pointer;border:none;font-weight:500;font-family:inherit;}
+.icb{width:22px;height:22px;border-radius:50%;cursor:pointer;border:1px solid rgba(0,0,0,0.1);background:transparent;color:#888;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.icb:hover{border-color:rgba(0,0,0,0.2);color:#444;}
+.memo-area{padding:6px 0 8px 24px;}
+.memo-ta{width:100%;font-size:12px;border:1px solid rgba(0,0,0,0.1);border-radius:6px;padding:7px 9px;background:#F8F7F4;resize:vertical;font-family:inherit;color:#1A1A1A;line-height:1.55;min-height:72px;}
+.memo-ta:focus{outline:none;border-color:rgba(0,0,0,0.22);}
+.subs{margin:2px 0 6px 24px;padding:4px 0 2px 10px;border-left:2px dotted rgba(0,0,0,0.1);}
+.subr{display:flex;align-items:center;gap:5px;padding:3px 0;}
+.subchk{width:14px;height:14px;min-width:14px;border-radius:3px;cursor:pointer;border:1px solid rgba(0,0,0,0.22);background:transparent;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-family:inherit;}
+.subchk.done{background:#1D9E75;border-color:#1D9E75;}
+.subt{font-size:11px;flex:1;}
+.subt.done{text-decoration:line-through;color:#bbb;}
+.delbtn{font-size:10px;color:#bbb;background:transparent;border:none;cursor:pointer;padding:0 2px;}
+.addinput{flex:1;font-size:11px;border:1px solid rgba(0,0,0,0.18);border-radius:4px;padding:4px 7px;font-family:inherit;background:#fff;color:#1A1A1A;}
+.addinput:focus{outline:none;border-color:rgba(0,0,0,0.3);}
+.add-tac-input{flex:1;font-size:12px;border:1px solid rgba(0,0,0,0.18);border-radius:4px;padding:5px 8px;font-family:inherit;background:#fff;color:#1A1A1A;}
+.add-tac-input:focus{outline:none;border-color:rgba(0,0,0,0.3);}
+.edit-input{font-size:13px;font-weight:500;border:1px solid rgba(0,0,0,0.25);border-radius:4px;padding:3px 8px;font-family:inherit;color:#1A1A1A;background:#fff;flex:1;min-width:0;}
+.edit-input:focus{outline:none;border-color:rgba(0,0,0,0.4);}
+.btn-green{font-size:11px;padding:4px 10px;border-radius:4px;cursor:pointer;background:#1D9E75;color:#fff;border:none;font-family:inherit;white-space:nowrap;}
+.btn-cancel{font-size:11px;padding:4px 7px;border-radius:4px;cursor:pointer;background:transparent;color:#999;border:1px solid rgba(0,0,0,0.1);font-family:inherit;}
+.add-tac-btn{margin-top:6px;font-size:11px;color:#aaa;background:transparent;border:1px dashed rgba(0,0,0,0.15);border-radius:4px;padding:5px 10px;cursor:pointer;width:100%;text-align:left;font-family:inherit;}
+.add-tac-btn:hover{color:#666;border-color:rgba(0,0,0,0.25);}
+.add-strat-btn{margin-top:8px;font-size:11px;color:#aaa;background:transparent;border:1px dashed rgba(0,0,0,0.15);border-radius:5px;padding:6px 10px;cursor:pointer;width:100%;text-align:left;font-family:inherit;}
+.add-strat-btn:hover{color:#666;border-color:rgba(0,0,0,0.25);}
+.add-goal-btn{font-size:12px;color:#aaa;background:transparent;border:1px dashed rgba(0,0,0,0.15);border-radius:8px;padding:10px 14px;cursor:pointer;width:100%;text-align:left;font-family:inherit;}
+.add-goal-btn:hover{color:#555;border-color:rgba(0,0,0,0.25);}
+.add-form{background:#F8F7F4;border:1px solid rgba(0,0,0,0.08);border-radius:8px;padding:12px 14px;}
+.add-form-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.brand-sel{font-size:12px;border:1px solid rgba(0,0,0,0.18);border-radius:4px;padding:5px 7px;font-family:inherit;background:#fff;color:#1A1A1A;cursor:pointer;}
+.brand-sel:focus{outline:none;}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.07);}
+.reset-btn{font-size:12px;padding:5px 14px;border-radius:20px;cursor:pointer;background:transparent;color:#ccc;border:1px solid rgba(0,0,0,0.09);font-family:inherit;}
+.reset-btn:hover{color:#888;border-color:rgba(0,0,0,0.18);}
+.fn{font-size:11px;color:#ddd;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KEY='carsbay-v6';
+const PREV_KEY='carsbay-v5';
+
+const DEFAULT_SECS=[
+  {id:'urgent',label:'今月中に動かす',sub:'6月末まで',c:'#A32D2D',goals:[
+    {id:'g1',brand:'Easy',title:'商品ページのCVR改善',open:true,strats:[
+      {id:'s1',text:'感情訴求コンテンツへの刷新',open:true,tactics:[
+        {id:'t1',text:'現状のCTR・CVRを計測・記録する'},
+        {id:'t2',text:'競合ページのベンチマーク調査'},
+        {id:'t3',text:'イケオジ向けコピー（キャッチ・箇条書き）を作成'},
+        {id:'t4',text:'クリエイティブ画像・動画素材を制作'},
+      ]},
+      {id:'s2',text:'A/Bテストで改善を数値検証',open:false,tactics:[
+        {id:'t5',text:'A/Bテスト設計と計測ツール設定'}
+      ]},
+    ]},
+    {id:'g2',brand:'DOGA',title:'月間販売の安定化（広告依存脱却）',open:true,strats:[
+      {id:'s3',text:'既存モールの自然検索・CVR強化',open:true,tactics:[
+        {id:'t6',text:'タイトル・画像・A+コンテンツの見直し'},
+        {id:'t7',text:'ホワイトグラフェン訴求ページの作成'},
+        {id:'t8',text:'レビュー獲得施策の設計と実行'},
+      ]},
+      {id:'s4',text:'日本独占販売を武器にしたPR展開',open:false,tactics:[
+        {id:'t9',text:'独占販売のストーリーコンテンツ作成'},
+        {id:'t10',text:'専門メディア・カーインフルへのアプローチ'},
+      ]},
+    ]},
+    {id:'g3',brand:'店舗',title:'店舗販売（THE CLASS×ジャバ）の立ち上げ',open:true,strats:[
+      {id:'s5',text:'スタッフが自信を持って説明できる体制',open:true,tactics:[
+        {id:'t11',text:'商品特徴・使い方の1枚シートを作成'},
+        {id:'t12',text:'よくある質問Q&Aを作成'},
+        {id:'t13',text:'接客トークスクリプトを作成'},
+      ]},
+      {id:'s6',text:'来店客への訴求・販売促進',open:false,tactics:[
+        {id:'t14',text:'店頭POP・陳列レイアウトの設計'},
+        {id:'t15',text:'試供品・体験型施策の企画'},
+      ]},
+    ]},
+    {id:'g11',brand:'全体',title:'月商1,000万円 Phase1（〜3か月・目標550万）',open:true,strats:[
+      {id:'s16',text:'SKU分析と現状把握（まず数字を揃える）',open:true,tactics:[
+        {id:'t35',text:'直近12か月のSKU別売上・粗利・在庫データを統合'},
+        {id:'t36',text:'売上上位20SKUと利益額上位20SKUを抽出'},
+        {id:'t37',text:'欠品による販売機会損失を確認'},
+        {id:'t38',text:'全SKUをA（売上◎利益◎）〜D（両方✕）に分類'},
+        {id:'t39',text:'モール別損益を算出（楽天・Amazon・Yahoo各単体）'},
+        {id:'t40',text:'月別売上目標を販売チャネル別に割り振る'},
+      ]},
+      {id:'s17',text:'既存強化・新規仕入れ着手',open:true,tactics:[
+        {id:'t41',text:'新規仕入れ候補ブランドを30件一覧化'},
+        {id:'t42',text:'売上上位10商品のページを改修（タイトル・画像・コピー）'},
+        {id:'t43',text:'セット販売候補を最低5件作る'},
+        {id:'t44',text:'自分の業務時間を1週間計測する（何に何時間使っているか）'},
+      ]},
+    ]},
+  ]},
+  {id:'mid',label:'7〜9月に着手',sub:'次のフェーズ',c:'#854F0B',goals:[
+    {id:'g4',brand:'Easy',title:'SNS・広告での認知拡大',open:false,strats:[
+      {id:'s7',text:'イケオジ訴求コンテンツの定期発信',open:false,tactics:[
+        {id:'t16',text:'投稿コンセプト・フォーマット決定'},
+        {id:'t17',text:'1ヶ月分の投稿テーマ設計'},
+        {id:'t18',text:'クリエイティブ素材の制作'},
+      ]},
+      {id:'s8',text:'広告クリエイティブのA/Bテスト',open:false,tactics:[
+        {id:'t19',text:'広告フォーマット選定と素材制作'}
+      ]},
+    ]},
+    {id:'g5',brand:'全体',title:'自社ECを売上チャネルとして確立',open:false,strats:[
+      {id:'s9',text:'業者と方向性を合意し進捗を正常化',open:false,tactics:[
+        {id:'t20',text:'現状の進捗と課題を業者に確認'},
+        {id:'t21',text:'デザイン・機能要件の最終合意'},
+        {id:'t22',text:'リリーススケジュールを確定'},
+      ]},
+    ]},
+    {id:'g6',brand:'全体',title:'TIKTOKショップを売上チャネルとして稼働',open:false,strats:[
+      {id:'s10',text:'まず「何をすべきか」を半日で整理',open:false,tactics:[
+        {id:'t23',text:'同カテゴリの成功事例リサーチ'},
+        {id:'t24',text:'商品登録・ページ設定の完了'},
+        {id:'t25',text:'初回投稿計画の策定'},
+      ]},
+      {id:'s11',text:'コンテンツ投稿で自然流入を獲得',open:false,tactics:[
+        {id:'t26',text:'週1本の商品紹介動画投稿（ルール化）'}
+      ]},
+    ]},
+    {id:'g12',brand:'全体',title:'月商1,000万円 Phase2（4〜6か月・目標675万）',open:false,strats:[
+      {id:'s18',text:'新規SKU毎月投入・在庫投資利益率で評価',open:false,tactics:[
+        {id:'t45',text:'毎月5〜10SKU追加・発売後30/60/90日で評価して継続判断'},
+        {id:'t46',text:'売れないSKUへの追加仕入れ停止基準を設定'},
+        {id:'t47',text:'BtoB（洗車場・整備工場・ディーラー等）の卸条件を整備'},
+      ]},
+      {id:'s19',text:'客単価6,300〜6,500円へ引き上げ',open:false,tactics:[
+        {id:'t48',text:'ブランド別・用途別・初心者向けセット商品を設計'},
+        {id:'t49',text:'送料無料到達商品・消耗品複数購入の導線を作る'},
+        {id:'t50',text:'購入後30/60/90日の再購入案内を設定（CRM）'},
+      ]},
+    ]},
+    {id:'g13',brand:'全体',title:'月商1,000万円 Phase3（7〜9か月・目標820万）',open:false,strats:[
+      {id:'s20',text:'定型業務の30%以上を自動化・移管する',open:false,tactics:[
+        {id:'t51',text:'1件当たり出荷時間を計測しボトルネックを特定'},
+        {id:'t52',text:'商品登録テンプレート・マスタを一元化（マルチモール対応）'},
+        {id:'t53',text:'月間1,200件以上に対応できる出荷体制を構築'},
+        {id:'t54',text:'重点ブランド（独占・OEM）から1商品を選定し集中投資'},
+      ]},
+    ]},
+  ]},
+  {id:'routine',label:'ルール化（継続）',sub:'毎週・毎月',c:'#5F5E5A',goals:[
+    {id:'g7',brand:'全体',title:'SNS更新の仕組み化',open:false,strats:[
+      {id:'s12',text:'週2本固定・完璧主義を捨てる',open:false,tactics:[
+        {id:'t27',text:'月曜：投稿作成（30分以内）'},
+        {id:'t28',text:'木曜：投稿作成（30分以内）'},
+      ]},
+    ]},
+    {id:'g8',brand:'全体',title:'既存商品シェアの維持・拡大',open:false,strats:[
+      {id:'s13',text:'月1回の数値確認だけ',open:false,tactics:[
+        {id:'t29',text:'月初：売上・シェア数値を記録'}
+      ]},
+    ]},
+    {id:'g9',brand:'全体',title:'EC運用を安定稼働させる',open:false,strats:[
+      {id:'s14',text:'700〜800件/月の受注を確実に処理',open:false,tactics:[
+        {id:'t30',text:'受注確認・出荷指示（毎日）'},
+        {id:'t31',text:'在庫アラート確認（週次）'},
+      ]},
+    ]},
+    {id:'g14',brand:'全体',title:'週次KPI確認（月商1,000万円指標）',open:false,strats:[
+      {id:'s21',text:'毎週チェックする13指標',open:false,tactics:[
+        {id:'t55',text:'売上・注文件数・客単価を確認（目標との差を記録）'},
+        {id:'t56',text:'アクセス数・CVR・上位20SKU欠品率を確認'},
+        {id:'t57',text:'広告費・ROAS・限界利益額を確認'},
+        {id:'t58',text:'新規SKU売上・リピート比率・在庫回転日数を確認'},
+        {id:'t59',text:'自分の作業時間の内訳を記録（出荷・登録・企画の比率）'},
+      ]},
+    ]},
+  ]},
+  {id:'set',label:'要設定',sub:'数値目標',c:'#185FA5',goals:[
+    {id:'g10',brand:'全体',title:'Easy・DOGAの月販・利益率目標を設定',open:false,strats:[
+      {id:'s15',text:'数値目標を決めて優先度判断を明確化',open:false,tactics:[
+        {id:'t32',text:'Easyの目標月商・利益率を決定'},
+        {id:'t33',text:'DOGAの目標販売本数/月を決定'},
+        {id:'t34',text:'達成KPIの設定'},
+      ]},
+    ]},
+    {id:'g15',brand:'全体',title:'月商1,000万円の売上配分を確定する',open:false,strats:[
+      {id:'s22',text:'チャネル別・成長要因別の目標を数値で固める',open:false,tactics:[
+        {id:'t60',text:'既存売れ筋の強化で＋160万円の根拠を確認'},
+        {id:'t61',text:'新規ブランド・SKUで＋170万円の仕入れ計画を作成'},
+        {id:'t62',text:'広告・CVR改善で＋100万円の施策を具体化'},
+        {id:'t63',text:'リピート・CRMで＋60万円の施策を具体化'},
+        {id:'t64',text:'3か月ごとの関門（550/675/820万）を月次目標に落とし込む'},
+      ]},
+    ]},
+  ]},
+];
+
+const BR={Easy:{bg:'#E1F5EE',c:'#085041',bdr:'#1D9E75'},DOGA:{bg:'#FAECE7',c:'#712B13',bdr:'#D85A30'},'店舗':{bg:'#EEEDFE',c:'#3C3489',bdr:'#7F77DD'},'全体':{bg:'#F1EFE8',c:'#444441',bdr:'#888780'}};
+const ST={'未着手':{bg:'#F1EFE8',c:'#5F5E5A'},'進行中':{bg:'#FAEEDA',c:'#854F0B'},'完了':{bg:'#EAF3DE',c:'#3B6D11'}};
+const STS=['未着手','進行中','完了'];
+
+let secsData;
+const gOpen={},sOpen={},tSt={},memos={},tMOpen={},tSubs={},sUT={};
+let flt='全て',aSubFor=null,aTacFor=null,gEdit=null,sEdit=null,aGoalFor=null,aStratFor=null;
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function loadSV(){
+  try{
+    let d=JSON.parse(localStorage.getItem(KEY)||'{}');
+    if(!d.secsData){
+      const old=JSON.parse(localStorage.getItem(PREV_KEY)||'{}');
+      if(old.tSt)Object.assign(d,{tSt:old.tSt,memos:old.memos||{},tMOpen:old.tMOpen||{},tSubs:old.tSubs||{},sUT:old.sUT||{},gOpen:old.gOpen||{},sOpen:old.sOpen||{}});
+    }
+    return d;
+  }catch(e){return{};}
+}
+
+function initState(){
+  const sv=loadSV();
+  secsData=sv.secsData?sv.secsData:JSON.parse(JSON.stringify(DEFAULT_SECS));
+  if(sv.gOpen)Object.assign(gOpen,sv.gOpen);
+  if(sv.sOpen)Object.assign(sOpen,sv.sOpen);
+  if(sv.tSt)Object.assign(tSt,sv.tSt);
+  if(sv.memos)Object.assign(memos,sv.memos);
+  if(sv.tMOpen)Object.assign(tMOpen,sv.tMOpen);
+  if(sv.tSubs)Object.assign(tSubs,sv.tSubs);
+  if(sv.sUT)Object.assign(sUT,sv.sUT);
+  secsData.forEach(sec=>sec.goals.forEach(g=>{
+    if(gOpen[g.id]===undefined)gOpen[g.id]=!!g.open;
+    g.strats.forEach(st=>{
+      if(sOpen[st.id]===undefined)sOpen[st.id]=!!st.open;
+      if(!sUT[st.id])sUT[st.id]=[];
+      st.tactics.forEach(t=>{
+        if(!tSt[t.id])tSt[t.id]='未着手';
+        if(memos[t.id]===undefined)memos[t.id]='';
+        if(tMOpen[t.id]===undefined)tMOpen[t.id]=false;
+        if(!tSubs[t.id])tSubs[t.id]=[];
+      });
+    });
+  }));
+  Object.keys(sUT).forEach(k=>(sUT[k]||[]).forEach(u=>{
+    if(!tSt[u.uid])tSt[u.uid]='未着手';
+    if(memos[u.uid]===undefined)memos[u.uid]='';
+    if(tMOpen[u.uid]===undefined)tMOpen[u.uid]=false;
+    if(!tSubs[u.uid])tSubs[u.uid]=[];
+  }));
+}
+initState();
+
+function saveMemos(){document.querySelectorAll('[data-mid]').forEach(el=>{memos[el.dataset.mid]=el.value;});}
+function save(){saveMemos();try{localStorage.setItem(KEY,JSON.stringify({secsData,gOpen,sOpen,tSt,memos,tMOpen,tSubs,sUT}));}catch(e){}}
+
+function findGoal(gid){for(const s of secsData){const g=s.goals.find(g=>g.id===gid);if(g)return g;}return null;}
+function findStrat(sid){for(const s of secsData)for(const g of s.goals){const st=g.strats.find(s=>s.id===sid);if(st)return st;}return null;}
+
+function getSTIds(st){return[...st.tactics.map(t=>t.id),...(sUT[st.id]||[]).map(u=>u.uid)];}
+function getGIds(g){return g.strats.flatMap(st=>getSTIds(st));}
+function prog(ids){const d=ids.filter(id=>tSt[id]==='完了').length;return{d,t:ids.length,pct:ids.length?Math.round(d/ids.length*100):0};}
+function getTxt(id){
+  for(const sec of secsData)for(const g of sec.goals)for(const st of g.strats){
+    const t=st.tactics.find(t=>t.id===id);if(t)return t.text;
+    const u=(sUT[st.id]||[]).find(u=>u.uid===id);if(u)return u.text;
+  }return '';
+}
+
+function tgGoal(id){gOpen[id]=!gOpen[id];save();render();}
+function tgStrat(id){sOpen[id]=!sOpen[id];save();render();}
+function cycleT(id){tSt[id]=STS[(STS.indexOf(tSt[id]||'未着手')+1)%3];save();render();}
+function togMemo(id){tMOpen[id]=!tMOpen[id];save();render();}
+function setFilter(f){flt=f;render();}
+
+function showAddSub(id){aSubFor=id;saveMemos();render();setTimeout(()=>document.getElementById('si-'+id)?.focus(),20);}
+function cancelSub(){aSubFor=null;render();}
+function doAddSub(id){save();const el=document.getElementById('si-'+id);if(!el)return;const txt=el.value.trim();if(!txt)return;(tSubs[id]=tSubs[id]||[]).push({sid:'s'+Date.now(),text:txt,done:false});aSubFor=null;save();render();}
+function subKey(e,id){if(e.key==='Enter')doAddSub(id);if(e.key==='Escape')cancelSub();}
+function togSub(tid,sid){save();const s=(tSubs[tid]||[]).find(x=>x.sid===sid);if(s)s.done=!s.done;save();render();}
+function delSub(tid,sid){save();tSubs[tid]=(tSubs[tid]||[]).filter(x=>x.sid!==sid);save();render();}
+
+function showAddTac(id){aTacFor=id;saveMemos();render();setTimeout(()=>document.getElementById('ti-'+id)?.focus(),20);}
+function cancelTac(){aTacFor=null;render();}
+function doAddTac(id){save();const el=document.getElementById('ti-'+id);if(!el)return;const txt=el.value.trim();if(!txt)return;const uid='ut'+Date.now();(sUT[id]=sUT[id]||[]).push({uid,text:txt});tSt[uid]='未着手';memos[uid]='';tMOpen[uid]=false;tSubs[uid]=[];aTacFor=null;save();render();}
+function tacKey(e,id){if(e.key==='Enter')doAddTac(id);if(e.key==='Escape')cancelTac();}
+function delUT(uid,sid){save();sUT[sid]=(sUT[sid]||[]).filter(u=>u.uid!==uid);save();render();}
+
+function editGoal(id){gEdit=id;saveMemos();render();setTimeout(()=>document.getElementById('ge-'+id)?.focus(),20);}
+function saveGoalEdit(id){saveMemos();const el=document.getElementById('ge-'+id);const txt=el?el.value.trim():'';if(txt){const g=findGoal(id);if(g)g.title=txt;}gEdit=null;save();render();}
+function cancelGoalEdit(){gEdit=null;render();}
+function geKey(e,id){if(e.key==='Enter'){e.preventDefault();saveGoalEdit(id);}if(e.key==='Escape')cancelGoalEdit();}
+
+function editStrat(id){sEdit=id;saveMemos();render();setTimeout(()=>document.getElementById('se-'+id)?.focus(),20);}
+function saveStratEdit(id){saveMemos();const el=document.getElementById('se-'+id);const txt=el?el.value.trim():'';if(txt){const s=findStrat(id);if(s)s.text=txt;}sEdit=null;save();render();}
+function cancelStratEdit(){sEdit=null;render();}
+function seKey(e,id){if(e.key==='Enter'){e.preventDefault();saveStratEdit(id);}if(e.key==='Escape')cancelStratEdit();}
+
+function showAddGoal(secId){aGoalFor=secId;saveMemos();render();setTimeout(()=>document.getElementById('ag-t-'+secId)?.focus(),20);}
+function cancelAddGoal(){aGoalFor=null;render();}
+function doAddGoal(secId){saveMemos();const tEl=document.getElementById('ag-t-'+secId),bEl=document.getElementById('ag-b-'+secId);if(!tEl)return;const title=tEl.value.trim();if(!title)return;const brand=bEl?bEl.value:'全体';const sec=secsData.find(s=>s.id===secId);if(!sec)return;const gid='ug'+Date.now();sec.goals.push({id:gid,brand,title,open:true,strats:[]});gOpen[gid]=true;aGoalFor=null;save();render();}
+function agKey(e,secId){if(e.key==='Enter'){e.preventDefault();doAddGoal(secId);}if(e.key==='Escape')cancelAddGoal();}
+
+function delGoal(gid,secId){if(!confirm('この目標を削除しますか？\n（削除は元に戻せません）'))return;saveMemos();const sec=secsData.find(s=>s.id===secId);if(!sec)return;sec.goals=sec.goals.filter(g=>g.id!==gid);save();render();}
+
+function showAddStrat(gid){aStratFor=gid;saveMemos();render();setTimeout(()=>document.getElementById('as-'+gid)?.focus(),20);}
+function cancelAddStrat(){aStratFor=null;render();}
+function doAddStrat(gid){saveMemos();const el=document.getElementById('as-'+gid);if(!el)return;const txt=el.value.trim();if(!txt)return;const sid='us'+Date.now();const g=findGoal(gid);if(!g)return;g.strats.push({id:sid,text:txt,open:true,tactics:[]});sOpen[sid]=true;sUT[sid]=[];aStratFor=null;save();render();}
+function asKey(e,gid){if(e.key==='Enter'){e.preventDefault();doAddStrat(gid);}if(e.key==='Escape')cancelAddStrat();}
+
+function delStrat(sid,gid){if(!confirm('この戦略を削除しますか？\n（削除は元に戻せません）'))return;saveMemos();const g=findGoal(gid);if(!g)return;g.strats=g.strats.filter(s=>s.id!==sid);save();render();}
+
+function resetAll(){if(!confirm('全戦術のステータス・メモ・サブ項目をリセットしますか？'))return;Object.keys(tSt).forEach(k=>tSt[k]='未着手');Object.keys(memos).forEach(k=>memos[k]='');Object.keys(tSubs).forEach(k=>tSubs[k]=[]);save();render();}
+
+function rTac(id,text,bc,isUser,stratId){
+  const status=tSt[id]||'未着手',sc=ST[status]||ST['未着手'],isDone=status==='完了';
+  const memo=memos[id]||'',mOpen=tMOpen[id],subs=tSubs[id]||[],addSub=aSubFor===id;
+  return`<div class="tac" style="${isDone?'opacity:0.55;':''}">
+    <div class="tacr">
+      <button class="chk${isDone?' done':''}" onclick="cycleT('${id}')">${isDone?'✓':''}</button>
+      <span class="tact${isDone?' done':''}">${esc(text)}</span>
+      <div class="tbts">
+        <button class="stb" style="background:${sc.bg};color:${sc.c}" onclick="cycleT('${id}')">${status}</button>
+        <button class="icb" style="border-color:${mOpen?bc.bdr:'rgba(0,0,0,0.1)'};background:${mOpen?bc.bg:'transparent'};color:${mOpen?bc.c:'#888'};font-size:13px;" onclick="togMemo('${id}')" title="メモ">✎</button>
+        <button class="icb" style="font-size:15px;line-height:1;" onclick="showAddSub('${id}')" title="サブ項目追加">+</button>
+        ${isUser?`<button class="icb" style="font-size:11px;opacity:.4;" onclick="delUT('${id}','${stratId}')" title="削除">×</button>`:''}
+      </div>
+    </div>
+    ${mOpen?`<div class="memo-area"><textarea class="memo-ta" data-mid="${id}" placeholder="進捗・アイデア・メモを入力...">${esc(memo)}</textarea></div>`:''}
+    ${subs.length||addSub?`<div class="subs">
+      ${subs.map(s=>`<div class="subr">
+        <button class="subchk${s.done?' done':''}" onclick="togSub('${id}','${s.sid}')">${s.done?'✓':''}</button>
+        <span class="subt${s.done?' done':''}">${esc(s.text)}</span>
+        <button class="delbtn" onclick="delSub('${id}','${s.sid}')">×</button>
+      </div>`).join('')}
+      ${addSub?`<div style="display:flex;gap:5px;align-items:center;padding:4px 0;">
+        <input id="si-${id}" class="addinput" type="text" placeholder="アイデア・次のアクション (Enter)" onkeydown="subKey(event,'${id}')">
+        <button class="btn-green" onclick="doAddSub('${id}')">追加</button>
+        <button class="btn-cancel" onclick="cancelSub()">×</button>
+      </div>`:''}
+    </div>`:''}
+  </div>`;
+}
+
+function render(){
+  saveMemos();
+  const allIds=secsData.flatMap(sec=>sec.goals.flatMap(g=>getGIds(g)));
+  const urgSec=secsData.find(s=>s.id==='urgent');
+  const urgIds=(urgSec?.goals||[]).flatMap(g=>getGIds(g));
+  const ap=prog(allIds),urgLeft=urgIds.filter(id=>tSt[id]!=='完了').length,ip=allIds.filter(id=>tSt[id]==='進行中').length;
+  const ds=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  const ftId=urgIds.find(id=>tSt[id]!=='完了'),ftTxt=ftId?getTxt(ftId):null;
+  const fg=ftId?(urgSec?.goals||[]).find(g=>getGIds(g).includes(ftId)):null;
+  const fbc=fg?BR[fg.brand]||BR['全体']:null;
+
+  let h=`<div class="hd"><p class="hd-date">${ds}</p><p class="hd-title">ブランド運用ダッシュボード</p></div>
+    <div class="metrics">
+      <div class="metric"><p class="ml">今月の残り戦術</p><p class="mv" style="color:#A32D2D">${urgLeft}<span class="mu">件</span></p></div>
+      <div class="metric"><p class="ml">進行中の戦術</p><p class="mv" style="color:#854F0B">${ip}<span class="mu">件</span></p></div>
+      <div class="metric"><p class="ml">全戦術 完了率</p><p class="mv" style="color:#1D9E75">${ap.pct}<span class="mu">%</span></p></div>
+    </div>
+    <div class="bar-row"><div class="bar-bg"><div class="bar-fill" style="width:${ap.pct}%"></div></div><span class="bar-lbl">${ap.d} / ${ap.t}</span></div>`;
+
+  if(ftTxt&&fbc)h+=`<div class="focus"><p class="fl">今日のフォーカス</p><p class="ft">${esc(ftTxt)}</p><span class="bt" style="background:${fbc.bg};color:${fbc.c}">${fg.brand}</span></div>`;
+  h+=`<div class="filters">${['全て','Easy','DOGA','店舗','全体'].map(b=>`<button class="fb${flt===b?' active':''}" onclick="setFilter('${b}')">${b}</button>`).join('')}</div>`;
+
+  for(const sec of secsData){
+    const showGoals=flt==='全て'?sec.goals:sec.goals.filter(g=>g.brand===flt);
+    if(!showGoals.length&&aGoalFor!==sec.id)continue;
+    const sp=prog(showGoals.flatMap(g=>getGIds(g)));
+
+    h+=`<div class="section"><div class="sh"><div class="shl"><div class="sb" style="background:${sec.c}"></div><span class="sn">${esc(sec.label)}</span><span class="ss">${esc(sec.sub)}</span></div><span class="sc">${sp.d} / ${sp.t}</span></div><div class="goals">`;
+
+    for(const g of showGoals){
+      const bc=BR[g.brand]||BR['全体'],gIds=getGIds(g),gp=prog(gIds),allDone=gp.t>0&&gp.d===gp.t,isOpen=gOpen[g.id],isGEdit=gEdit===g.id;
+      const titlePart=isGEdit
+        ?`<input id="ge-${g.id}" class="edit-input" type="text" value="${esc(g.title)}" onkeydown="geKey(event,'${g.id}')" onclick="event.stopPropagation()">
+           <button class="btn-green" style="font-size:10px;padding:3px 8px;" onclick="event.stopPropagation();saveGoalEdit('${g.id}')">保存</button>
+           <button class="btn-cancel" style="font-size:10px;" onclick="event.stopPropagation();cancelGoalEdit()">×</button>`
+        :`<span class="gt">目標：${esc(g.title)}</span>`;
+
+      h+=`<div class="goal" style="border-left:3px solid ${allDone?'#1D9E75':bc.bdr};">
+        <div class="gh" style="${allDone?'opacity:0.5;':''}">
+          <div class="gh-click" onclick="${isGEdit?'':("tgGoal('"+g.id+"')")}">
+            <span class="bt" style="background:${bc.bg};color:${bc.c}">${esc(g.brand)}</span>
+            ${titlePart}
+          </div>
+          <div class="gm">
+            ${!isGEdit?`<span class="gc">${gp.d}/${gp.t}</span><span class="tg" onclick="tgGoal('${g.id}')">${isOpen?'▼':'▶'}</span>`:''}
+            <button class="icon-btn" onclick="event.stopPropagation();editGoal('${g.id}')" title="タイトルを編集">✏</button>
+            <button class="icon-btn danger" onclick="event.stopPropagation();delGoal('${g.id}','${sec.id}')" title="削除">🗑</button>
+          </div>
+        </div>`;
+
+      if(isOpen){
+        h+=`<div class="gb">`;
+        for(const st of g.strats){
+          const stp=prog(getSTIds(st)),isSOpen=sOpen[st.id],isSEdit=sEdit===st.id;
+          const stratPart=isSEdit
+            ?`<input id="se-${st.id}" class="edit-input" type="text" value="${esc(st.text)}" onkeydown="seKey(event,'${st.id}')" onclick="event.stopPropagation()">
+               <button class="btn-green" style="font-size:10px;padding:3px 8px;" onclick="event.stopPropagation();saveStratEdit('${st.id}')">保存</button>
+               <button class="btn-cancel" style="font-size:10px;" onclick="event.stopPropagation();cancelStratEdit()">×</button>`
+            :`<span class="stt">${esc(st.text)}</span>`;
+
+          h+=`<div class="strat">
+            <div class="sth">
+              <div class="sth-click" onclick="${isSEdit?'':("tgStrat('"+st.id+"')")}">
+                <span class="sbg" style="background:${bc.bg};color:${bc.c}">戦略</span>
+                ${stratPart}
+              </div>
+              <div class="stm">
+                ${!isSEdit?`<span class="stc">${stp.d}/${stp.t}</span><span class="tg" onclick="tgStrat('${st.id}')">${isSOpen?'▼':'▶'}</span>`:''}
+                <button class="icon-btn" onclick="event.stopPropagation();editStrat('${st.id}')" title="戦略を編集">✏</button>
+                <button class="icon-btn danger" onclick="event.stopPropagation();delStrat('${st.id}','${g.id}')" title="削除">🗑</button>
+              </div>
+            </div>`;
+
+          if(isSOpen){
+            h+=`<div class="tree">`;
+            h+=st.tactics.map(t=>rTac(t.id,t.text,bc,false,null)).join('');
+            h+=(sUT[st.id]||[]).map(u=>rTac(u.uid,u.text,bc,true,st.id)).join('');
+            if(aTacFor===st.id){
+              h+=`<div style="display:flex;gap:5px;align-items:center;padding:8px 0;">
+                <input id="ti-${st.id}" class="add-tac-input" type="text" placeholder="新しい戦術・タスクを入力 (Enter)" onkeydown="tacKey(event,'${st.id}')">
+                <button class="btn-green" onclick="doAddTac('${st.id}')">追加</button>
+                <button class="btn-cancel" onclick="cancelTac()">×</button>
+              </div>`;
+            }else{
+              h+=`<button class="add-tac-btn" onclick="showAddTac('${st.id}')">＋ 戦術を追加</button>`;
+            }
+            h+=`</div>`;
+          }
+          h+=`</div>`;
+        }
+
+        if(aStratFor===g.id){
+          h+=`<div class="add-form" style="margin-top:8px;">
+            <div class="add-form-row">
+              <input id="as-${g.id}" class="add-tac-input" type="text" placeholder="新しい戦略を入力 (Enter)" onkeydown="asKey(event,'${g.id}')" style="flex:1;">
+              <button class="btn-green" onclick="doAddStrat('${g.id}')">追加</button>
+              <button class="btn-cancel" onclick="cancelAddStrat()">×</button>
+            </div>
+          </div>`;
+        }else{
+          h+=`<button class="add-strat-btn" onclick="showAddStrat('${g.id}')">＋ 戦略を追加</button>`;
+        }
+        h+=`</div>`;
+      }
+      h+=`</div>`;
+    }
+
+    if(aGoalFor===sec.id){
+      h+=`<div class="add-form">
+        <p style="font-size:11px;color:#888;margin-bottom:8px;">新しい目標を追加</p>
+        <div class="add-form-row">
+          <select id="ag-b-${sec.id}" class="brand-sel">
+            <option>Easy</option><option>DOGA</option><option>店舗</option><option>全体</option>
+          </select>
+          <input id="ag-t-${sec.id}" class="add-tac-input" type="text" placeholder="目標タイトルを入力 (Enter)" onkeydown="agKey(event,'${sec.id}')" style="flex:1;">
+          <button class="btn-green" onclick="doAddGoal('${sec.id}')">追加</button>
+          <button class="btn-cancel" onclick="cancelAddGoal()">×</button>
+        </div>
+      </div>`;
+    }else{
+      h+=`<button class="add-goal-btn" onclick="showAddGoal('${sec.id}')">＋ 目標を追加</button>`;
+    }
+
+    h+=`</div></div>`;
+  }
+
+  h+=`<div class="footer"><span class="fn">進捗・メモはブラウザに自動保存されます</span><button class="reset-btn" onclick="resetAll()">月次リセット</button></div>`;
+  document.getElementById('app').innerHTML=h;
+
+  if(aSubFor)setTimeout(()=>document.getElementById('si-'+aSubFor)?.focus(),10);
+  if(aTacFor)setTimeout(()=>document.getElementById('ti-'+aTacFor)?.focus(),10);
+  if(gEdit)setTimeout(()=>document.getElementById('ge-'+gEdit)?.focus(),10);
+  if(sEdit)setTimeout(()=>document.getElementById('se-'+sEdit)?.focus(),10);
+  if(aGoalFor)setTimeout(()=>document.getElementById('ag-t-'+aGoalFor)?.focus(),10);
+  if(aStratFor)setTimeout(()=>document.getElementById('as-'+aStratFor)?.focus(),10);
+}
+render();
+</script>
+</body>
+</html>
